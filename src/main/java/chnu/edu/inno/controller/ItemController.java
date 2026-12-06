@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.StringToClassMapItem;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.AllArgsConstructor;
@@ -31,6 +32,7 @@ import java.util.List;
 public class ItemController {
 
     private final ItemService itemService;
+
 
     @GetMapping("/{id}")
     public Item getItemById(@PathVariable String id) {
@@ -59,8 +61,82 @@ public class ItemController {
 
     //----------------  More ---------------------------
 
+    @Operation(
+            summary = "Get item by id",
+            description = "Get item by id encapsulated in custom ApiResponse"
+    )
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "item found",
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(
+                                            type = "object",
+                                            properties = {
+                                                    @StringToClassMapItem(key = "meta", value = BaseMetaData.class),
+                                                    @StringToClassMapItem(key = "data", value = Item.class)
+                                            }
+                                    ),
+                                    examples = @ExampleObject(
+                                            name = "itemFound",
+                                            summary = "Item found",
+                                            value = """
+        {
+          "meta": {
+            "code": 200,
+            "success": true,
+            "errorMessage": null
+          },
+          "data": [{
+            "id": "665f1c2e9b1d4a3b8c7e1a10",
+            "name": "Laptop",
+            "code": "LPT-001",
+            "quantity": 15
+          }]
+        }
+        """
+                                    )
+                            )
+                    }
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "404",
+                    description = "item not found",
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(
+                                            type = "object",
+                                            properties = {
+                                                    @StringToClassMapItem(key = "meta", value = BaseMetaData.class),
+                                                    @StringToClassMapItem(key = "data", value = Item.class)
+                                            }
+                                    ),
+                                    examples = @ExampleObject(
+                                            name = "itemNotFound",
+                                            summary = "Item not found",
+                                            value = """
+                        {
+                          "meta": {
+                            "code": 404,
+                            "success": false,
+                            "errorMessage": "Item with id 665f1c2e9b1d4a3b8c7e1a10 not found"
+                          },
+                          "data": []
+                        }
+                        """
+                                    )
+                            )
+                    }
+            )
+
+    })
     @GetMapping("/response/{id}")
-    public ApiResponse<BaseMetaData, Item> getItemByIdAsApiResponse(@PathVariable String id) {
+    public ApiResponse<BaseMetaData, Item> getItemByIdAsApiResponse(
+            @Parameter(description = "Path variable, id of the item to be fetched")
+            @PathVariable String id) {
         return itemService.getItemByIdAsApiResponse(id);
     }
 
@@ -87,7 +163,8 @@ public class ItemController {
                             )
                     }
             )
-    })
+    }
+    )
     public ApiResponse<PaginationMetaData, Item> getItemsPage(
             @Parameter(description = "Request parameter. Page of paginated result. Cannot be less than zero")
             @RequestParam(name = "page", defaultValue = "0", required = false) Integer page,
