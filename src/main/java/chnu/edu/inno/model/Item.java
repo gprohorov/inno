@@ -9,6 +9,7 @@ package chnu.edu.inno.model;
   @since 27/09/2026 - 18.59
 */
 
+import chnu.edu.inno.enums.Times;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,8 +26,16 @@ public class Item {
     @Id
     private String id;
     private String name;
+    private Times times;
     private String code;
     private  int quantity;
+
+    public Item(String name, Times times, String code, int quantity) {
+        this.name = name;
+        this.times = times;
+        this.code = code;
+        this.quantity = quantity;
+    }
 
     public Item(String name, String code, int quantity) {
         this.name = name;

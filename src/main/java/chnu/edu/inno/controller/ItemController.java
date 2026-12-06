@@ -10,6 +10,7 @@ package chnu.edu.inno.controller;
 */
 
 import chnu.edu.inno.model.Item;
+import chnu.edu.inno.model.dto.request.ItemCreateRequest;
 import chnu.edu.inno.model.dto.response.ApiResponse;
 import chnu.edu.inno.model.dto.response.BaseMetaData;
 import chnu.edu.inno.model.dto.response.PaginationMetaData;
@@ -45,6 +46,11 @@ public class ItemController {
     @PostMapping
     public Item createItem(@RequestBody Item item) {
         return itemService.createItem(item);
+    }
+
+    @PostMapping("/request")
+    public Item createItem(@RequestBody ItemCreateRequest request) {
+        return itemService.createItemFromRequest(request);
     }
 
     @PutMapping

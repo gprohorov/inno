@@ -10,6 +10,7 @@ package chnu.edu.inno.service;
 */
 
 import chnu.edu.inno.model.Item;
+import chnu.edu.inno.model.dto.request.ItemCreateRequest;
 import chnu.edu.inno.model.dto.response.ApiResponse;
 import chnu.edu.inno.model.dto.response.BaseMetaData;
 import chnu.edu.inno.model.dto.response.PaginationMetaData;
@@ -89,5 +90,14 @@ public class ItemService {
         List<Item> list = items.getContent();
         ApiResponse<PaginationMetaData, Item> response = new ApiResponse<>(metaData,list);
         return response;
+    }
+
+    public Item createItemFromRequest(ItemCreateRequest request) {
+        Item item = new Item();
+        item.setName(request.getName());
+        item.setCode(request.getCode());
+        item.setTimes(request.getTimes());
+        item.setQuantity(request.getQuantity());
+        return itemRepository.save(item);
     }
 }
